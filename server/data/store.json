@@ -15,7 +15,10 @@
       "reminderCount": 0,
       "nextReminderAt": "2026-12-15T21:14:08.369Z",
       "paused": false,
-      "createdAt": "2026-12-15T17:14:08.369Z"
+      "createdAt": "2026-12-15T17:14:08.369Z",
+      "answers": {
+        "learning_goal": "Competitive exams"
+      }
     },
     {
       "id": "613993c4edec50b24adf8325",
@@ -32,7 +35,8 @@
       "reminderCount": 0,
       "nextReminderAt": "2026-12-15T21:42:14.155Z",
       "paused": false,
-      "createdAt": "2026-12-15T17:42:14.155Z"
+      "createdAt": "2026-12-15T17:42:14.155Z",
+      "answers": {}
     },
     {
       "id": "4eec2ea82454f34d77c37c6e",
@@ -49,7 +53,8 @@
       "reminderCount": 1,
       "nextReminderAt": "2026-12-17T07:00:00.000Z",
       "paused": false,
-      "createdAt": "2026-12-15T18:01:01.425Z"
+      "createdAt": "2026-12-15T18:01:01.425Z",
+      "answers": {}
     }
   ],
   "events": [
@@ -220,9 +225,59 @@
     }
   ],
   "config": {
-    "intervalHours": 4,
+    "intervalHours": 7,
     "quietStart": 8,
     "quietEnd": 20,
     "maxReminders": 3
-  }
+  },
+  "questions": [
+    {
+      "id": "learning_goal",
+      "text": "What is your main learning goal?",
+      "options": [
+        "School studies",
+        "Competitive exams",
+        "Skill development"
+      ],
+      "nextByAnswer": {
+        "School studies": "study_level",
+        "Competitive exams": "exam_type",
+        "Skill development": "skill_area"
+      },
+      "active": true
+    },
+    {
+      "id": "study_level",
+      "text": "Which school level are you studying in?",
+      "options": [
+        "Middle school",
+        "High school",
+        "Higher secondary"
+      ],
+      "nextByAnswer": {},
+      "active": true
+    },
+    {
+      "id": "exam_type",
+      "text": "Which exam are you preparing for?",
+      "options": [
+        "JEE",
+        "NEET",
+        "Other"
+      ],
+      "nextByAnswer": {},
+      "active": true
+    },
+    {
+      "id": "skill_area",
+      "text": "Which skill do you want to develop?",
+      "options": [
+        "Coding",
+        "Communication",
+        "Problem solving"
+      ],
+      "nextByAnswer": {},
+      "active": true
+    }
+  ]
 }

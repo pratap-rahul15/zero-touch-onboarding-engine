@@ -126,3 +126,34 @@ footer span { padding: 0 5px; }
   .section-heading { align-items: flex-start; flex-wrap: wrap; }
   .parent-card { padding: 25px; }
 }
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  color: #283448;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #dfe5ef;
+  border-radius: 9px;
+  padding: 12px 13px;
+  color: #283448;
+  background: #fff;
+  outline: none;
+  font-size: 13px;
+}
+
+.form-group input:focus {
+  border-color: #7965e8;
+  box-shadow: 0 0 0 3px rgba(121, 101, 232, 0.12);
+}

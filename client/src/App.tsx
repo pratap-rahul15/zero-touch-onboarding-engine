@@ -201,6 +201,27 @@ export default function App() {
     }
   }, []);
 
+  const saveSettings = async () => {
+  setError("");
+
+  try {
+    await api("/admin/config", {
+      method: "PATCH",
+      body: JSON.stringify({
+        intervalHours: Number(config.intervalHours),
+        quietStart: Number(config.quietStart),
+        quietEnd: Number(config.quietEnd),
+        maxReminders: Number(config.maxReminders),
+      }),
+    });
+
+    await refresh();
+    alert("Settings saved successfully!");
+  } catch (err) {
+    setError(err instanceof Error ? err.message : "Could not save settings.");
+  }
+};
+
   useEffect(() => {
     if (!isParentPage) void refresh();
   }, [isParentPage, refresh]);
@@ -491,25 +512,89 @@ export default function App() {
               </section>
             )}
 
-            {tab === "Settings" && (
-              <section className="content-card narrow-card">
-                <h3>Reminder configuration</h3>
-                <p>Current configuration returned by your API.</p>
-                <pre className="config-view">
-                  {JSON.stringify(config, null, 2)}
-                </pre>
-                <p className="muted">
-                  This view displays current settings; it does not claim to
-                  save edits that have not been submitted to the backend.
-                </p>
-                <button
-                  className="secondary-button"
-                  onClick={() => void refresh()}
-                >
-                  Reload settings
-                </button>
-              </section>
-            )}
+            
+{tab === "Settings" && (
+  <section className="content-card narrow-card">
+    <h3>Reminder configuration</h3>
+    <p>Update reminder timing and escalation limits.</p>
+
+    <div className="form-group">
+      <label>Reminder interval (hours)</label>
+      <input
+        type="number"
+        min="1"
+        value={Number(config.intervalHours ?? 4)}
+        onChange={(e) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            intervalHours: Number(e.target.value),
+          }))
+        }
+      />
+    </div>
+
+    <div className="form-group">
+      <label>Quiet hours start (IST, 24-hour format)</label>
+      <input
+        type="number"
+        min="0"
+        max="23"
+        value={Number(config.quietStart ?? 8)}
+        onChange={(e) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            quietStart: Number(e.target.value),
+          }))
+        }
+      />
+    </div>
+
+    <div className="form-group">
+      <label>Quiet hours end (IST, 24-hour format)</label>
+      <input
+        type="number"
+        min="1"
+        max="24"
+        value={Number(config.quietEnd ?? 20)}
+        onChange={(e) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            quietEnd: Number(e.target.value),
+          }))
+        }
+      />
+    </div>
+
+    <div className="form-group">
+      <label>Maximum reminders</label>
+      <input
+        type="number"
+        min="1"
+        value={Number(config.maxReminders ?? 3)}
+        onChange={(e) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            maxReminders: Number(e.target.value),
+          }))
+        }
+      />
+    </div>
+
+    <div className="action-row">
+      <button className="primary-button" onClick={() => void saveSettings()}>
+        Save settings
+      </button>
+
+      <button
+        className="secondary-button"
+        onClick={() => void refresh()}
+      >
+        Reload settings
+      </button>
+    </div>
+  </section>
+)}
+
           </>
         )}
 

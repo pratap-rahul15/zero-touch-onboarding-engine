@@ -20,6 +20,7 @@ type Student = {
   formCompletedAt: string | null;
   firstLoginAt: string | null;
   reminderCount: number;
+  answers?: Record<string, string>;
   nextReminderAt: string;
   paused: boolean;
   createdAt: string;
@@ -36,10 +37,19 @@ type Notice = {
   createdAt: string;
 };
 
+type AdaptiveQuestion = {
+  id: string;
+  text: string;
+  options: string[];
+  nextByAnswer: Record<string, string>;
+  active: boolean;
+};
+
 type Data = {
   students: Student[];
   events: string[];
   notifications: Notice[];
+  questions: AdaptiveQuestion[];
   config: {
     intervalHours: number;
     quietStart: number;
@@ -47,6 +57,41 @@ type Data = {
     maxReminders: number;
   };
 };
+
+const defaultQuestions: AdaptiveQuestion[] = [
+  {
+    id: "learning_goal",
+    text: "What is your main learning goal?",
+    options: ["School studies", "Competitive exams", "Skill development"],
+    nextByAnswer: {
+      "School studies": "study_level",
+      "Competitive exams": "exam_type",
+      "Skill development": "skill_area"
+    },
+    active: true
+  },
+  {
+    id: "study_level",
+    text: "Which school level are you studying in?",
+    options: ["Middle school", "High school", "Higher secondary"],
+    nextByAnswer: {},
+    active: true
+  },
+  {
+    id: "exam_type",
+    text: "Which exam are you preparing for?",
+    options: ["JEE", "NEET", "Other"],
+    nextByAnswer: {},
+    active: true
+  },
+  {
+    id: "skill_area",
+    text: "Which skill do you want to develop?",
+    options: ["Coding", "Communication", "Problem solving"],
+    nextByAnswer: {},
+    active: true
+  }
+];
 
 await mkdir("data", { recursive: true });
 
@@ -56,27 +101,38 @@ const db = new Low<Data>(
     students: [],
     events: [],
     notifications: [],
+    questions: defaultQuestions,
     config: {
       intervalHours: 4,
       quietStart: 8,
       quietEnd: 20,
-      maxReminders: 3
-    }
+      maxReminders: 3,
+    },
   }
 );
 
 await db.read();
+
 db.data ??= {
   students: [],
   events: [],
   notifications: [],
+  questions: defaultQuestions,
   config: {
     intervalHours: 4,
     quietStart: 8,
     quietEnd: 20,
-    maxReminders: 3
-  }
+    maxReminders: 3,
+  },
 };
+
+db.data.questions ??= defaultQuestions;
+
+for (const student of db.data.students) {
+  student.answers ??= {};
+}
+
+await db.write();
 await db.write();
 
 const app = express();
@@ -357,9 +413,22 @@ app.post("/api/dev/tick", async (req, res) => {
 
   for (const s of data.students) {
     if (s.paused || s.formCompletedAt ||
-        s.stage !== "PARENT_ONBOARDING" ||
-        DateTime.fromISO(s.nextReminderAt) > simulated ||
-        s.reminderCount >= maxReminders) continue;
+    s.stage !== "PARENT_ONBOARDING" ||
+    DateTime.fromISO(s.nextReminderAt) > simulated) continue;
+
+if (s.reminderCount >= maxReminders) {
+  const escalationKey = `${s.id}:escalation`;
+
+  queue(
+    s,
+    "INTERNAL",
+    s.croName,
+    `ESCALATION: ${s.name} is still stuck at parent onboarding after ${s.reminderCount} reminders. Please follow up.`,
+    escalationKey
+  );
+
+  continue;
+}
 
     const allowed = nextAllowedTime(simulated);
 
@@ -396,6 +465,155 @@ app.post("/api/admin/students/:id/pause", async (req, res) => {
   await db.write();
   res.json({ ok: true, paused: student.paused });
 });
+
+
+function getNextQuestion(student: Student) {
+  const questions = db.data!.questions;
+  const answers = student.answers ?? {};
+  let questionId = "learning_goal";
+  const visited = new Set<string>();
+
+  while (questionId && !visited.has(questionId)) {
+    visited.add(questionId);
+
+    const question = questions.find(
+      q => q.id === questionId && q.active
+    );
+
+    if (!question) return null;
+
+    const answer = answers[question.id];
+
+    if (answer === undefined) return question;
+
+    if (!question.options.includes(answer)) return null;
+
+    questionId = question.nextByAnswer[answer];
+    if (!questionId) return null;
+  }
+
+  return null;
+}
+
+app.get("/api/student/questions", async (req, res) => {
+  await db.read();
+
+  const student = db.data!.students.find(
+    s => s.id === String(req.query.studentId || "")
+  );
+
+  if (!student) {
+    return res.status(404).json({ error: "Student not found" });
+  }
+
+  if (!student.firstLoginAt) {
+    return res.status(400).json({ error: "Student has not logged in" });
+  }
+
+  res.json({
+    question: getNextQuestion(student),
+    answers: student.answers ?? {},
+    completed: !getNextQuestion(student)
+  });
+});
+
+app.post("/api/student/answer", async (req, res) => {
+  await db.read();
+
+  const { studentId, questionId, answer } = req.body;
+
+  const student = db.data!.students.find(s => s.id === studentId);
+
+  if (!student) {
+    return res.status(404).json({ error: "Student not found" });
+  }
+
+  if (!student.firstLoginAt) {
+    return res.status(400).json({ error: "Student has not logged in" });
+  }
+
+  const current = getNextQuestion(student);
+
+  if (!current || current.id !== questionId) {
+    return res.status(400).json({
+      error: "This question is not the current question"
+    });
+  }
+
+  if (!current.options.includes(answer)) {
+    return res.status(400).json({ error: "Invalid answer option" });
+  }
+
+  student.answers ??= {};
+  student.answers[current.id] = answer;
+
+  await db.write();
+
+  res.json({
+    ok: true,
+    question: getNextQuestion(student),
+    completed: !getNextQuestion(student)
+  });
+});
+
+app.get("/api/admin/questions", async (_req, res) => {
+  await db.read();
+  res.json(db.data!.questions);
+});
+
+app.put("/api/admin/questions", async (req, res) => {
+  const questions = req.body.questions;
+
+  if (!Array.isArray(questions) || !questions.length) {
+    return res.status(400).json({
+      error: "A non-empty questions array is required"
+    });
+  }
+
+  const ids = new Set<string>();
+
+  for (const q of questions) {
+    if (
+      typeof q.id !== "string" ||
+      !q.id.trim() ||
+      ids.has(q.id) ||
+      typeof q.text !== "string" ||
+      !Array.isArray(q.options) ||
+      q.options.length === 0 ||
+      q.options.some((o: unknown) => typeof o !== "string") ||
+      !q.nextByAnswer ||
+      typeof q.nextByAnswer !== "object" ||
+      Array.isArray(q.nextByAnswer) ||
+      typeof q.active !== "boolean"
+    ) {
+      return res.status(400).json({
+        error: "Invalid question definition"
+      });
+    }
+
+    ids.add(q.id);
+  }
+
+  for (const q of questions) {
+    for (const target of Object.values(q.nextByAnswer)) {
+      if (typeof target !== "string" ||
+          !questions.some((candidate: AdaptiveQuestion) =>
+            candidate.id === target
+          )) {
+        return res.status(400).json({
+          error: `Invalid next question target in ${q.id}`
+        });
+      }
+    }
+  }
+
+  await db.read();
+  db.data!.questions = questions;
+  await db.write();
+
+  res.json({ ok: true, questions });
+});
+
 
 app.post("/api/student/first-login", async (req, res) => {
   await db.read();
