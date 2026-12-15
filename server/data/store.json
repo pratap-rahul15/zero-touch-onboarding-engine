@@ -1,0 +1,11 @@
+{
+  "students": [],
+  "events": [],
+  "notifications": [],
+  "config": {
+    "intervalHours": 4,
+    "quietStart": 8,
+    "quietEnd": 20,
+    "maxReminders": 3
+  }
+}
