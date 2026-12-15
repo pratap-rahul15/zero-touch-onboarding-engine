@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum StudentStage {
+  PARENT_ONBOARDING
+  APP_ACTIVATION
+  STUDENT_ONBOARDING
+  ACTIVE
+  NEEDS_ATTENTION
+}
+
+enum NotificationChannel {
+  SMS
+  WHATSAPP
+  EMAIL
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+model Student {
+  id                       String       @id @default(cuid())
+  name                     String?
+  parentName               String?
+  parentPhone              String
+  parentEmail              String?
+  studentPhone             String?
+  croName                  String?
+  stage                    StudentStage @default(PARENT_ONBOARDING)
+  paused                   Boolean      @default(false)
+  onboardingTokenHash      String?      @unique
+  onboardingTokenExpiresAt DateTime?
+  parentFormCompletedAt    DateTime?
+  firstLoginAt             DateTime?
+  nextReminderAt           DateTime?
+  reminderCount            Int          @default(0)
+  createdAt                DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+
+  paymentEvents PaymentEvent[]
+  notifications Notification[]
+}
+
+model PaymentEvent {
+  id              String   @id @default(cuid())
+  externalEventId String   @unique
+  source          String
+  studentId       String?
+  createdAt       DateTime @default(now())
+
+  student Student? @relation(fields: [studentId], references: [id])
+}
+
+model Notification {
+  id             String             @id @default(cuid())
+  dedupeKey      String             @unique
+  studentId      String
+  channel        NotificationChannel
+  recipient      String
+  templateKey    String
+  message        String
+  status         NotificationStatus @default(QUEUED)
+  attempts       Int                @default(0)
+  nextAttemptAt  DateTime           @default(now())
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  lastError      String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id])
+
+  @@index([status, nextAttemptAt])
+  @@index([studentId, createdAt])
+}
+
+model AppConfig {   
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+                                                
