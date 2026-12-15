@@ -179,7 +179,7 @@ async function startOnboarding(input: any) {
   data.events.push(input.eventId);
   data.students.push(student);
 
-  const link = `http://localhost:5173/parent-onboarding?token=${rawToken}`;
+  const link = `http://localhost:5173/parent?token=${rawToken}`;
 
   queue(student, "WHATSAPP", student.parentPhone,
     `Complete your student's onboarding: ${link}`, `${student.id}:welcome:whatsapp`);
@@ -280,8 +280,21 @@ app.post("/api/parent/submit", async (req, res) => {
   if (!token) return res.status(400).json({ error: "Token required" });
 
   const student = db.data!.students.find(s =>
-    sameHash(s.tokenHash, hash(token))
-  );
+  typeof s.tokenHash === "string" &&
+  sameHash(s.tokenHash, hash(String(token).trim()))
+);
+
+if (!student) {
+  console.log("Onboarding token did not match any stored student.");
+  return res.status(400).json({ error: "Invalid or expired link" });
+}
+
+const expiry = DateTime.fromISO(student.tokenExpiresAt);
+
+if (!expiry.isValid || expiry.toMillis() <= DateTime.utc().toMillis()) {
+  console.log("Onboarding token expired or has an invalid expiry.");
+  return res.status(400).json({ error: "Invalid or expired link" });
+}
 
   if (!student || DateTime.fromISO(student.tokenExpiresAt) < DateTime.utc()) {
     return res.status(400).json({ error: "Invalid or expired link" });
@@ -307,6 +320,7 @@ app.post("/api/parent/submit", async (req, res) => {
   res.json({ ok: true });
 });
 
+// Resend endpoint for admins to resend the onboarding link to parents
 app.post("/api/admin/students/:id/resend", async (req, res) => {
   await db.read();
   const student = db.data!.students.find(s => s.id === req.params.id);
@@ -317,7 +331,7 @@ app.post("/api/admin/students/:id/resend", async (req, res) => {
   student.tokenHash = hash(token);
   student.tokenExpiresAt = DateTime.utc().plus({ hours: 48 }).toISO()!;
 
-  const link = `http://localhost:5173/parent-onboarding?token=${token}`;
+  const link = `http://localhost:5173/parent?token=${token}`;
   queue(student, "SMS", student.parentPhone,
     `Complete onboarding: ${link}`, `${student.id}:resend:${randomBytes(8).toString("hex")}`);
 

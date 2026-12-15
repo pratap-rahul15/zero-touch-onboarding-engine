@@ -1,7 +1,224 @@
 {
-  "students": [],
-  "events": [],
-  "notifications": [],
+  "students": [
+    {
+      "id": "a5218a64215f257c3f18fb70",
+      "name": "Demo Student",
+      "parentPhone": "+919999999999",
+      "parentEmail": "parent@example.com",
+      "studentPhone": "+918888888888",
+      "croName": "Demo CRO",
+      "stage": "STUDENT_ONBOARDING",
+      "tokenHash": "5031da8b7ceff33086ec1fcc9f992a74fc71ab4588b2bf12a6d109619f3750ce",
+      "tokenExpiresAt": "2026-12-17T17:14:08.365Z",
+      "formCompletedAt": null,
+      "firstLoginAt": "2026-12-15T17:55:58.121Z",
+      "reminderCount": 0,
+      "nextReminderAt": "2026-12-15T21:14:08.369Z",
+      "paused": false,
+      "createdAt": "2026-12-15T17:14:08.369Z"
+    },
+    {
+      "id": "613993c4edec50b24adf8325",
+      "name": "Token Debug Student",
+      "parentPhone": "+919999999999",
+      "parentEmail": "parent@example.com",
+      "studentPhone": "484649658",
+      "croName": "Demo CRO",
+      "stage": "APP_ACTIVATION",
+      "tokenHash": "f841f0e6e70d573afb6a90c2036666d02879879f2bb1a2ff430538cfcbe08c1d",
+      "tokenExpiresAt": "2026-12-17T17:42:14.152Z",
+      "formCompletedAt": "2026-12-15T17:45:13.666Z",
+      "firstLoginAt": null,
+      "reminderCount": 0,
+      "nextReminderAt": "2026-12-15T21:42:14.155Z",
+      "paused": false,
+      "createdAt": "2026-12-15T17:42:14.155Z"
+    },
+    {
+      "id": "4eec2ea82454f34d77c37c6e",
+      "name": "Quiet Hours Test",
+      "parentPhone": "+919999999999",
+      "parentEmail": "test@example.com",
+      "studentPhone": "",
+      "croName": "Demo CRO",
+      "stage": "PARENT_ONBOARDING",
+      "tokenHash": "2cc030c91f00a7fef86cf44ed25e4a9bfd258cf9095cdb7d522eee9f67e789b2",
+      "tokenExpiresAt": "2026-12-17T18:01:01.424Z",
+      "formCompletedAt": null,
+      "firstLoginAt": null,
+      "reminderCount": 1,
+      "nextReminderAt": "2026-12-17T07:00:00.000Z",
+      "paused": false,
+      "createdAt": "2026-12-15T18:01:01.425Z"
+    }
+  ],
+  "events": [
+    "payment:pay_test_001",
+    "payment:pay_debug_20261215231213",
+    "payment:quiet_test_001"
+  ],
+  "notifications": [
+    {
+      "id": "a5218a64215f257c3f18fb70:welcome:whatsapp",
+      "studentId": "a5218a64215f257c3f18fb70",
+      "channel": "WHATSAPP",
+      "recipient": "+919999999999",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent-onboarding?token=357b9fd65e383928b40ec7c02c7b1667308b2e94d73757a31950f55f3484b207",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:14:08.369Z"
+    },
+    {
+      "id": "a5218a64215f257c3f18fb70:welcome:sms",
+      "studentId": "a5218a64215f257c3f18fb70",
+      "channel": "SMS",
+      "recipient": "+919999999999",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent-onboarding?token=357b9fd65e383928b40ec7c02c7b1667308b2e94d73757a31950f55f3484b207",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:14:08.370Z"
+    },
+    {
+      "id": "a5218a64215f257c3f18fb70:welcome:email",
+      "studentId": "a5218a64215f257c3f18fb70",
+      "channel": "EMAIL",
+      "recipient": "parent@example.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent-onboarding?token=357b9fd65e383928b40ec7c02c7b1667308b2e94d73757a31950f55f3484b207",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:14:08.370Z"
+    },
+    {
+      "id": "a5218a64215f257c3f18fb70:cro:new",
+      "studentId": "a5218a64215f257c3f18fb70",
+      "channel": "INTERNAL",
+      "recipient": "Demo CRO",
+      "message": "New student Demo Student entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:14:08.370Z"
+    },
+    {
+      "id": "613993c4edec50b24adf8325:welcome:whatsapp",
+      "studentId": "613993c4edec50b24adf8325",
+      "channel": "WHATSAPP",
+      "recipient": "+919999999999",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent?token=361688ad790c2752ad929370b7a63b6fa58fbc0bcdd127ee457012c8979852c4",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:42:14.156Z"
+    },
+    {
+      "id": "613993c4edec50b24adf8325:welcome:sms",
+      "studentId": "613993c4edec50b24adf8325",
+      "channel": "SMS",
+      "recipient": "+919999999999",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent?token=361688ad790c2752ad929370b7a63b6fa58fbc0bcdd127ee457012c8979852c4",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:42:14.156Z"
+    },
+    {
+      "id": "613993c4edec50b24adf8325:welcome:email",
+      "studentId": "613993c4edec50b24adf8325",
+      "channel": "EMAIL",
+      "recipient": "parent@example.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent?token=361688ad790c2752ad929370b7a63b6fa58fbc0bcdd127ee457012c8979852c4",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:42:14.156Z"
+    },
+    {
+      "id": "613993c4edec50b24adf8325:cro:new",
+      "studentId": "613993c4edec50b24adf8325",
+      "channel": "INTERNAL",
+      "recipient": "Demo CRO",
+      "message": "New student Token Debug Student entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:42:14.156Z"
+    },
+    {
+      "id": "613993c4edec50b24adf8325:app:parent",
+      "studentId": "613993c4edec50b24adf8325",
+      "channel": "SMS",
+      "recipient": "+919999999999",
+      "message": "Please install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:45:13.666Z"
+    },
+    {
+      "id": "613993c4edec50b24adf8325:app:student",
+      "studentId": "613993c4edec50b24adf8325",
+      "channel": "SMS",
+      "recipient": "484649658",
+      "message": "Install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T17:45:13.666Z"
+    },
+    {
+      "id": "4eec2ea82454f34d77c37c6e:welcome:whatsapp",
+      "studentId": "4eec2ea82454f34d77c37c6e",
+      "channel": "WHATSAPP",
+      "recipient": "+919999999999",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent?token=d5776c5ed993316bac35e7d7045260ed440290fff35f31f0482893868bde12c4",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T18:01:01.425Z"
+    },
+    {
+      "id": "4eec2ea82454f34d77c37c6e:welcome:sms",
+      "studentId": "4eec2ea82454f34d77c37c6e",
+      "channel": "SMS",
+      "recipient": "+919999999999",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent?token=d5776c5ed993316bac35e7d7045260ed440290fff35f31f0482893868bde12c4",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T18:01:01.425Z"
+    },
+    {
+      "id": "4eec2ea82454f34d77c37c6e:welcome:email",
+      "studentId": "4eec2ea82454f34d77c37c6e",
+      "channel": "EMAIL",
+      "recipient": "test@example.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent?token=d5776c5ed993316bac35e7d7045260ed440290fff35f31f0482893868bde12c4",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T18:01:01.425Z"
+    },
+    {
+      "id": "4eec2ea82454f34d77c37c6e:cro:new",
+      "studentId": "4eec2ea82454f34d77c37c6e",
+      "channel": "INTERNAL",
+      "recipient": "Demo CRO",
+      "message": "New student Quiet Hours Test entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T18:01:01.425Z"
+    },
+    {
+      "id": "4eec2ea82454f34d77c37c6e:reminder:1:parent",
+      "studentId": "4eec2ea82454f34d77c37c6e",
+      "channel": "SMS",
+      "recipient": "+919999999999",
+      "message": "Reminder: please complete your student's onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T18:04:14.617Z"
+    },
+    {
+      "id": "4eec2ea82454f34d77c37c6e:reminder:1:cro",
+      "studentId": "4eec2ea82454f34d77c37c6e",
+      "channel": "INTERNAL",
+      "recipient": "Demo CRO",
+      "message": "Follow-up needed for Quiet Hours Test.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-15T18:04:14.617Z"
+    }
+  ],
   "config": {
     "intervalHours": 4,
     "quietStart": 8,
