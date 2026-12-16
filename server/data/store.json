@@ -17,7 +17,8 @@
       "paused": false,
       "createdAt": "2026-12-15T17:14:08.369Z",
       "answers": {
-        "learning_goal": "Competitive exams"
+        "learning_goal": "Competitive exams",
+        "exam_type": "JEE"
       }
     },
     {
@@ -55,12 +56,53 @@
       "paused": false,
       "createdAt": "2026-12-15T18:01:01.425Z",
       "answers": {}
+    },
+    {
+      "id": "a2c897f0ed247386fce89a9c",
+      "name": "School Branch Test",
+      "parentPhone": "9000000001",
+      "parentEmail": "schooltest@example.com",
+      "studentPhone": "9000000002",
+      "croName": "Test CRO",
+      "stage": "PARENT_ONBOARDING",
+      "tokenHash": "66369ba4fb1f985a5683fe4b1a5e833c25a4a4f40a17861100dba927f94b4f36",
+      "tokenExpiresAt": "2026-12-18T06:03:14.617Z",
+      "formCompletedAt": null,
+      "firstLoginAt": null,
+      "reminderCount": 0,
+      "nextReminderAt": "2026-12-16T13:03:14.620Z",
+      "paused": false,
+      "createdAt": "2026-12-16T06:03:14.620Z",
+      "answers": {}
+    },
+    {
+      "id": "63a64b5c511f86da4d7dc7a4",
+      "name": "Skill Branch Test",
+      "parentPhone": "9000000003",
+      "parentEmail": "skilltest@example.com",
+      "studentPhone": "9000000004",
+      "croName": "Test CRO",
+      "stage": "STUDENT_ONBOARDING",
+      "tokenHash": "430502f0028adf2636bd6049562bbcdad0c7a2ba3ef9bc45e90d9fd3e52a3d56",
+      "tokenExpiresAt": "2026-12-18T06:16:15.436Z",
+      "formCompletedAt": null,
+      "firstLoginAt": "2026-12-16T06:24:17.962Z",
+      "reminderCount": 0,
+      "nextReminderAt": "2026-12-16T13:16:15.439Z",
+      "paused": false,
+      "createdAt": "2026-12-16T06:16:15.439Z",
+      "answers": {
+        "learning_goal": "Competitive exams",
+        "exam_type": "JEE"
+      }
     }
   ],
   "events": [
     "payment:pay_test_001",
     "payment:pay_debug_20261215231213",
-    "payment:quiet_test_001"
+    "payment:quiet_test_001",
+    "trial:undefined",
+    "trial:6b97c478-6d4b-4591-8e87-c80cb41c05a5"
   ],
   "notifications": [
     {
@@ -222,6 +264,86 @@
       "status": "SENT",
       "attempts": 1,
       "createdAt": "2026-12-15T18:04:14.617Z"
+    },
+    {
+      "id": "a2c897f0ed247386fce89a9c:welcome:whatsapp",
+      "studentId": "a2c897f0ed247386fce89a9c",
+      "channel": "WHATSAPP",
+      "recipient": "9000000001",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent?token=2f629800bb4b23dea175d96670fe387f73746e5f7edd9cbbf6d2b0301161e329",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:03:14.620Z"
+    },
+    {
+      "id": "a2c897f0ed247386fce89a9c:welcome:sms",
+      "studentId": "a2c897f0ed247386fce89a9c",
+      "channel": "SMS",
+      "recipient": "9000000001",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent?token=2f629800bb4b23dea175d96670fe387f73746e5f7edd9cbbf6d2b0301161e329",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:03:14.621Z"
+    },
+    {
+      "id": "a2c897f0ed247386fce89a9c:welcome:email",
+      "studentId": "a2c897f0ed247386fce89a9c",
+      "channel": "EMAIL",
+      "recipient": "schooltest@example.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent?token=2f629800bb4b23dea175d96670fe387f73746e5f7edd9cbbf6d2b0301161e329",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:03:14.621Z"
+    },
+    {
+      "id": "a2c897f0ed247386fce89a9c:cro:new",
+      "studentId": "a2c897f0ed247386fce89a9c",
+      "channel": "INTERNAL",
+      "recipient": "Test CRO",
+      "message": "New student School Branch Test entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:03:14.621Z"
+    },
+    {
+      "id": "63a64b5c511f86da4d7dc7a4:welcome:whatsapp",
+      "studentId": "63a64b5c511f86da4d7dc7a4",
+      "channel": "WHATSAPP",
+      "recipient": "9000000003",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent?token=0d3108bc80a43b2a8ac5d0e9350707545ef0803cdc5e375600b55623c38c0fb8",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:16:15.439Z"
+    },
+    {
+      "id": "63a64b5c511f86da4d7dc7a4:welcome:sms",
+      "studentId": "63a64b5c511f86da4d7dc7a4",
+      "channel": "SMS",
+      "recipient": "9000000003",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent?token=0d3108bc80a43b2a8ac5d0e9350707545ef0803cdc5e375600b55623c38c0fb8",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:16:15.440Z"
+    },
+    {
+      "id": "63a64b5c511f86da4d7dc7a4:welcome:email",
+      "studentId": "63a64b5c511f86da4d7dc7a4",
+      "channel": "EMAIL",
+      "recipient": "skilltest@example.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent?token=0d3108bc80a43b2a8ac5d0e9350707545ef0803cdc5e375600b55623c38c0fb8",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:16:15.440Z"
+    },
+    {
+      "id": "63a64b5c511f86da4d7dc7a4:cro:new",
+      "studentId": "63a64b5c511f86da4d7dc7a4",
+      "channel": "INTERNAL",
+      "recipient": "Test CRO",
+      "message": "New student Skill Branch Test entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T06:16:15.440Z"
     }
   ],
   "config": {

@@ -1,9 +1,9 @@
-
 import express from "express";
 import cors from "cors";
 import { Low } from "lowdb";
 import { JSONFile } from "lowdb/node";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { DateTime } from "luxon";
 import { mkdir } from "node:fs/promises";
 
@@ -24,6 +24,7 @@ type Student = {
   nextReminderAt: string;
   paused: boolean;
   createdAt: string;
+  parentName?: string;
 };
 
 type Notice = {
@@ -66,50 +67,47 @@ const defaultQuestions: AdaptiveQuestion[] = [
     nextByAnswer: {
       "School studies": "study_level",
       "Competitive exams": "exam_type",
-      "Skill development": "skill_area"
+      "Skill development": "skill_area",
     },
-    active: true
+    active: true,
   },
   {
     id: "study_level",
     text: "Which school level are you studying in?",
     options: ["Middle school", "High school", "Higher secondary"],
     nextByAnswer: {},
-    active: true
+    active: true,
   },
   {
     id: "exam_type",
     text: "Which exam are you preparing for?",
     options: ["JEE", "NEET", "Other"],
     nextByAnswer: {},
-    active: true
+    active: true,
   },
   {
     id: "skill_area",
     text: "Which skill do you want to develop?",
     options: ["Coding", "Communication", "Problem solving"],
     nextByAnswer: {},
-    active: true
-  }
+    active: true,
+  },
 ];
 
 await mkdir("data", { recursive: true });
 
-const db = new Low<Data>(
-  new JSONFile<Data>("data/store.json"),
-  {
-    students: [],
-    events: [],
-    notifications: [],
-    questions: defaultQuestions,
-    config: {
-      intervalHours: 4,
-      quietStart: 8,
-      quietEnd: 20,
-      maxReminders: 3,
-    },
-  }
-);
+const db = new Low<Data>(new JSONFile<Data>("data/store.json"), {
+  students: [],
+  events: [],
+  notifications: [],
+  questions: defaultQuestions,
+  config: {
+    intervalHours: 4,
+    quietStart: 8,
+    quietEnd: 20,
+    maxReminders: 3,
+  },
+});
 
 await db.read();
 
@@ -154,11 +152,11 @@ function queue(
   channel: string,
   recipient: string,
   message: string,
-  key: string
+  key: string,
 ) {
   if (!recipient) return;
 
-  if (db.data!.notifications.some(n => n.id === key)) return;
+  if (db.data!.notifications.some((n) => n.id === key)) return;
 
   db.data!.notifications.push({
     id: key,
@@ -168,7 +166,7 @@ function queue(
     message,
     status: "QUEUED",
     attempts: 0,
-    createdAt: now()
+    createdAt: now(),
   });
 }
 
@@ -186,13 +184,19 @@ function nextAllowedTime(value: DateTime) {
 
   if (local.hour < quietStart) {
     return local.set({
-      hour: quietStart, minute: 0, second: 0, millisecond: 0
+      hour: quietStart,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
     });
   }
 
   if (local.hour >= quietEnd) {
     return local.plus({ days: 1 }).set({
-      hour: quietStart, minute: 0, second: 0, millisecond: 0
+      hour: quietStart,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
     });
   }
 
@@ -225,11 +229,13 @@ async function startOnboarding(input: any) {
     formCompletedAt: null,
     firstLoginAt: null,
     reminderCount: 0,
-    nextReminderAt: DateTime.utc().plus({
-      hours: data.config.intervalHours
-    }).toISO()!,
+    nextReminderAt: DateTime.utc()
+      .plus({
+        hours: data.config.intervalHours,
+      })
+      .toISO()!,
     paused: false,
-    createdAt: now()
+    createdAt: now(),
   };
 
   data.events.push(input.eventId);
@@ -237,17 +243,37 @@ async function startOnboarding(input: any) {
 
   const link = `http://localhost:5173/parent?token=${rawToken}`;
 
-  queue(student, "WHATSAPP", student.parentPhone,
-    `Complete your student's onboarding: ${link}`, `${student.id}:welcome:whatsapp`);
+  queue(
+    student,
+    "WHATSAPP",
+    student.parentPhone,
+    `Complete your student's onboarding: ${link}`,
+    `${student.id}:welcome:whatsapp`,
+  );
 
-  queue(student, "SMS", student.parentPhone,
-    `Alcovia onboarding link: ${link}`, `${student.id}:welcome:sms`);
+  queue(
+    student,
+    "SMS",
+    student.parentPhone,
+    `Alcovia onboarding link: ${link}`,
+    `${student.id}:welcome:sms`,
+  );
 
-  queue(student, "EMAIL", student.parentEmail,
-    `Please complete your student's onboarding: ${link}`, `${student.id}:welcome:email`);
+  queue(
+    student,
+    "EMAIL",
+    student.parentEmail,
+    `Please complete your student's onboarding: ${link}`,
+    `${student.id}:welcome:email`,
+  );
 
-  queue(student, "INTERNAL", student.croName,
-    `New student ${student.name} entered onboarding.`, `${student.id}:cro:new`);
+  queue(
+    student,
+    "INTERNAL",
+    student.croName,
+    `New student ${student.name} entered onboarding.`,
+    `${student.id}:cro:new`,
+  );
 
   deliverQueued();
   await db.write();
@@ -255,7 +281,7 @@ async function startOnboarding(input: any) {
   return {
     duplicate: false,
     student: { ...student, tokenHash: undefined },
-    onboardingLink: link
+    onboardingLink: link,
   };
 }
 
@@ -265,9 +291,12 @@ app.get("/api/health", (_req, res) => {
 
 app.get("/api/admin/pipeline", async (_req, res) => {
   await db.read();
-  res.json(db.data!.students.map(s => ({
-    ...s, tokenHash: undefined
-  })));
+  res.json(
+    db.data!.students.map((s) => ({
+      ...s,
+      tokenHash: undefined,
+    })),
+  );
 });
 
 app.get("/api/admin/notifications", async (_req, res) => {
@@ -285,7 +314,12 @@ app.patch("/api/admin/config", async (req, res) => {
   const c = req.body;
   const current = db.data!.config;
 
-  for (const key of ["intervalHours", "quietStart", "quietEnd", "maxReminders"]) {
+  for (const key of [
+    "intervalHours",
+    "quietStart",
+    "quietEnd",
+    "maxReminders",
+  ]) {
     if (c[key] !== undefined && !Number.isFinite(c[key])) {
       return res.status(400).json({ error: `${key} must be a number` });
     }
@@ -293,10 +327,15 @@ app.patch("/api/admin/config", async (req, res) => {
 
   const updated = { ...current, ...c };
 
-  if (updated.intervalHours < 1 || updated.maxReminders < 1 ||
-      updated.quietStart < 0 || updated.quietStart > 23 ||
-      updated.quietEnd < 1 || updated.quietEnd > 24 ||
-      updated.quietStart >= updated.quietEnd) {
+  if (
+    updated.intervalHours < 1 ||
+    updated.maxReminders < 1 ||
+    updated.quietStart < 0 ||
+    updated.quietStart > 23 ||
+    updated.quietEnd < 1 ||
+    updated.quietEnd > 24 ||
+    updated.quietStart >= updated.quietEnd
+  ) {
     return res.status(400).json({ error: "Invalid configuration" });
   }
 
@@ -309,7 +348,7 @@ app.post("/api/payment/webhook", async (req, res) => {
   try {
     const result = await startOnboarding({
       ...req.body,
-      eventId: `payment:${req.body.eventId}`
+      eventId: `payment:${req.body.eventId}`,
     });
     res.json(result);
   } catch (e) {
@@ -321,7 +360,7 @@ app.post("/api/admin/trials", async (req, res) => {
   try {
     const result = await startOnboarding({
       ...req.body,
-      eventId: `trial:${req.body.eventId}`
+      eventId: `trial:${req.body.eventId || randomUUID()}`,
     });
     res.json(result);
   } catch (e) {
@@ -331,28 +370,33 @@ app.post("/api/admin/trials", async (req, res) => {
 
 app.post("/api/parent/submit", async (req, res) => {
   await db.read();
-  const { token, name, studentPhone } = req.body;
 
-  if (!token) return res.status(400).json({ error: "Token required" });
+  const {
+    token,
+    parentName,
+    parentEmail,
+    parentPhone,
+    studentName,
+    studentPhone,
+  } = req.body;
 
-  const student = db.data!.students.find(s =>
-  typeof s.tokenHash === "string" &&
-  sameHash(s.tokenHash, hash(String(token).trim()))
-);
+  if (!token) {
+    return res.status(400).json({ error: "Token required" });
+  }
 
-if (!student) {
-  console.log("Onboarding token did not match any stored student.");
-  return res.status(400).json({ error: "Invalid or expired link" });
-}
+  const student = db.data!.students.find(
+    (s) =>
+      typeof s.tokenHash === "string" &&
+      sameHash(s.tokenHash, hash(String(token).trim())),
+  );
 
-const expiry = DateTime.fromISO(student.tokenExpiresAt);
+  if (!student) {
+    return res.status(400).json({ error: "Invalid or expired link" });
+  }
 
-if (!expiry.isValid || expiry.toMillis() <= DateTime.utc().toMillis()) {
-  console.log("Onboarding token expired or has an invalid expiry.");
-  return res.status(400).json({ error: "Invalid or expired link" });
-}
+  const expiry = DateTime.fromISO(student.tokenExpiresAt);
 
-  if (!student || DateTime.fromISO(student.tokenExpiresAt) < DateTime.utc()) {
+  if (!expiry.isValid || expiry.toMillis() <= DateTime.utc().toMillis()) {
     return res.status(400).json({ error: "Invalid or expired link" });
   }
 
@@ -360,26 +404,48 @@ if (!expiry.isValid || expiry.toMillis() <= DateTime.utc().toMillis()) {
     return res.json({ ok: true, duplicate: true });
   }
 
-  student.name = name || student.name;
-  student.studentPhone = studentPhone || student.studentPhone;
+  if (!studentName || !parentPhone) {
+    return res.status(400).json({
+      error: "Student name and parent phone are required",
+    });
+  }
+
+  student.name = String(studentName).trim();
+  student.parentEmail = String(parentEmail || "").trim();
+  student.parentPhone = String(parentPhone).trim();
+  student.studentPhone = String(studentPhone || "").trim();
+
   student.formCompletedAt = now();
   student.stage = "APP_ACTIVATION";
 
-  queue(student, "SMS", student.parentPhone,
-    "Please install the Alcovia app and log in.", `${student.id}:app:parent`);
+  queue(
+    student,
+    "SMS",
+    student.parentPhone,
+    "Please install the Alcovia app and log in.",
+    `${student.id}:app:parent`,
+  );
 
-  queue(student, "SMS", student.studentPhone,
-    "Install the Alcovia app and log in.", `${student.id}:app:student`);
+  if (student.studentPhone) {
+    queue(
+      student,
+      "SMS",
+      student.studentPhone,
+      "Install the Alcovia app and log in.",
+      `${student.id}:app:student`,
+    );
+  }
 
   deliverQueued();
   await db.write();
+
   res.json({ ok: true });
 });
 
 // Resend endpoint for admins to resend the onboarding link to parents
 app.post("/api/admin/students/:id/resend", async (req, res) => {
   await db.read();
-  const student = db.data!.students.find(s => s.id === req.params.id);
+  const student = db.data!.students.find((s) => s.id === req.params.id);
 
   if (!student) return res.status(404).json({ error: "Student not found" });
 
@@ -388,8 +454,13 @@ app.post("/api/admin/students/:id/resend", async (req, res) => {
   student.tokenExpiresAt = DateTime.utc().plus({ hours: 48 }).toISO()!;
 
   const link = `http://localhost:5173/parent?token=${token}`;
-  queue(student, "SMS", student.parentPhone,
-    `Complete onboarding: ${link}`, `${student.id}:resend:${randomBytes(8).toString("hex")}`);
+  queue(
+    student,
+    "SMS",
+    student.parentPhone,
+    `Complete onboarding: ${link}`,
+    `${student.id}:resend:${randomBytes(8).toString("hex")}`,
+  );
 
   deliverQueued();
   await db.write();
@@ -412,23 +483,27 @@ app.post("/api/dev/tick", async (req, res) => {
   let remindersQueued = 0;
 
   for (const s of data.students) {
-    if (s.paused || s.formCompletedAt ||
-    s.stage !== "PARENT_ONBOARDING" ||
-    DateTime.fromISO(s.nextReminderAt) > simulated) continue;
+    if (
+      s.paused ||
+      s.formCompletedAt ||
+      s.stage !== "PARENT_ONBOARDING" ||
+      DateTime.fromISO(s.nextReminderAt) > simulated
+    )
+      continue;
 
-if (s.reminderCount >= maxReminders) {
-  const escalationKey = `${s.id}:escalation`;
+    if (s.reminderCount >= maxReminders) {
+      const escalationKey = `${s.id}:escalation`;
 
-  queue(
-    s,
-    "INTERNAL",
-    s.croName,
-    `ESCALATION: ${s.name} is still stuck at parent onboarding after ${s.reminderCount} reminders. Please follow up.`,
-    escalationKey
-  );
+      queue(
+        s,
+        "INTERNAL",
+        s.croName,
+        `ESCALATION: ${s.name} is still stuck at parent onboarding after ${s.reminderCount} reminders. Please follow up.`,
+        escalationKey,
+      );
 
-  continue;
-}
+      continue;
+    }
 
     const allowed = nextAllowedTime(simulated);
 
@@ -439,13 +514,21 @@ if (s.reminderCount >= maxReminders) {
 
     const key = `${s.id}:reminder:${s.reminderCount + 1}`;
 
-    queue(s, "SMS", s.parentPhone,
+    queue(
+      s,
+      "SMS",
+      s.parentPhone,
       `Reminder: please complete your student's onboarding.`,
-      `${key}:parent`);
+      `${key}:parent`,
+    );
 
-    queue(s, "INTERNAL", s.croName,
+    queue(
+      s,
+      "INTERNAL",
+      s.croName,
       `Follow-up needed for ${s.name}.`,
-      `${key}:cro`);
+      `${key}:cro`,
+    );
 
     s.reminderCount++;
     s.nextReminderAt = simulated.plus({ hours: intervalHours }).toISO()!;
@@ -459,13 +542,12 @@ if (s.reminderCount >= maxReminders) {
 
 app.post("/api/admin/students/:id/pause", async (req, res) => {
   await db.read();
-  const student = db.data!.students.find(s => s.id === req.params.id);
+  const student = db.data!.students.find((s) => s.id === req.params.id);
   if (!student) return res.status(404).json({ error: "Student not found" });
   student.paused = Boolean(req.body.paused);
   await db.write();
   res.json({ ok: true, paused: student.paused });
 });
-
 
 function getNextQuestion(student: Student) {
   const questions = db.data!.questions;
@@ -476,9 +558,7 @@ function getNextQuestion(student: Student) {
   while (questionId && !visited.has(questionId)) {
     visited.add(questionId);
 
-    const question = questions.find(
-      q => q.id === questionId && q.active
-    );
+    const question = questions.find((q) => q.id === questionId && q.active);
 
     if (!question) return null;
 
@@ -488,7 +568,13 @@ function getNextQuestion(student: Student) {
 
     if (!question.options.includes(answer)) return null;
 
-    questionId = question.nextByAnswer[answer];
+    const nextQuestionId = question.nextByAnswer[answer];
+
+    if (!nextQuestionId) {
+      break;
+    }
+
+    questionId = nextQuestionId;
     if (!questionId) return null;
   }
 
@@ -499,7 +585,7 @@ app.get("/api/student/questions", async (req, res) => {
   await db.read();
 
   const student = db.data!.students.find(
-    s => s.id === String(req.query.studentId || "")
+    (s) => s.id === String(req.query.studentId || ""),
   );
 
   if (!student) {
@@ -513,7 +599,7 @@ app.get("/api/student/questions", async (req, res) => {
   res.json({
     question: getNextQuestion(student),
     answers: student.answers ?? {},
-    completed: !getNextQuestion(student)
+    completed: !getNextQuestion(student),
   });
 });
 
@@ -522,7 +608,7 @@ app.post("/api/student/answer", async (req, res) => {
 
   const { studentId, questionId, answer } = req.body;
 
-  const student = db.data!.students.find(s => s.id === studentId);
+  const student = db.data!.students.find((s) => s.id === studentId);
 
   if (!student) {
     return res.status(404).json({ error: "Student not found" });
@@ -536,7 +622,7 @@ app.post("/api/student/answer", async (req, res) => {
 
   if (!current || current.id !== questionId) {
     return res.status(400).json({
-      error: "This question is not the current question"
+      error: "This question is not the current question",
     });
   }
 
@@ -552,7 +638,7 @@ app.post("/api/student/answer", async (req, res) => {
   res.json({
     ok: true,
     question: getNextQuestion(student),
-    completed: !getNextQuestion(student)
+    completed: !getNextQuestion(student),
   });
 });
 
@@ -566,7 +652,7 @@ app.put("/api/admin/questions", async (req, res) => {
 
   if (!Array.isArray(questions) || !questions.length) {
     return res.status(400).json({
-      error: "A non-empty questions array is required"
+      error: "A non-empty questions array is required",
     });
   }
 
@@ -587,7 +673,7 @@ app.put("/api/admin/questions", async (req, res) => {
       typeof q.active !== "boolean"
     ) {
       return res.status(400).json({
-        error: "Invalid question definition"
+        error: "Invalid question definition",
       });
     }
 
@@ -596,12 +682,14 @@ app.put("/api/admin/questions", async (req, res) => {
 
   for (const q of questions) {
     for (const target of Object.values(q.nextByAnswer)) {
-      if (typeof target !== "string" ||
-          !questions.some((candidate: AdaptiveQuestion) =>
-            candidate.id === target
-          )) {
+      if (
+        typeof target !== "string" ||
+        !questions.some(
+          (candidate: AdaptiveQuestion) => candidate.id === target,
+        )
+      ) {
         return res.status(400).json({
-          error: `Invalid next question target in ${q.id}`
+          error: `Invalid next question target in ${q.id}`,
         });
       }
     }
@@ -614,10 +702,9 @@ app.put("/api/admin/questions", async (req, res) => {
   res.json({ ok: true, questions });
 });
 
-
 app.post("/api/student/first-login", async (req, res) => {
   await db.read();
-  const student = db.data!.students.find(s => s.id === req.body.studentId);
+  const student = db.data!.students.find((s) => s.id === req.body.studentId);
   if (!student) return res.status(404).json({ error: "Student not found" });
   if (!student.firstLoginAt) student.firstLoginAt = now();
   student.stage = "STUDENT_ONBOARDING";

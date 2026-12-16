@@ -34,6 +34,20 @@ type TrialForm = {
   croName: string;
 };
 
+type AdaptiveQuestion = {
+  id: string;
+  text: string;
+  options: string[];
+  nextByAnswer: Record<string, string>;
+  active: boolean;
+};
+
+type StudentQuestionView = {
+  id: string;
+  text: string;
+  options: string[];
+};
+
 async function api(path: string, options: RequestInit = {}): Promise<any> {
   const response = await fetch(API + path, {
     ...options,
@@ -67,8 +81,7 @@ function asArray<T>(value: unknown, keys: string[] = []): T[] {
 }
 
 function ParentPage() {
-  const token =
-    new URLSearchParams(window.location.search).get("token") || "";
+  const token = new URLSearchParams(window.location.search).get("token") || "";
 
   const [form, setForm] = useState({
     parentName: "",
@@ -92,20 +105,38 @@ function ParentPage() {
       });
       setMessage(result.message || "Your details have been submitted.");
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "Submission failed."
-      );
+      setMessage(error instanceof Error ? error.message : "Submission failed.");
     } finally {
       setBusy(false);
     }
   }
 
   const fields = [
-    { key: "parentName", label: "Parent / guardian name", type: "text", required: true },
-    { key: "parentEmail", label: "Email address", type: "email", required: true },
-    { key: "parentPhone", label: "Parent phone number", type: "tel", required: true },
+    {
+      key: "parentName",
+      label: "Parent / guardian name",
+      type: "text",
+      required: true,
+    },
+    {
+      key: "parentEmail",
+      label: "Email address",
+      type: "email",
+      required: true,
+    },
+    {
+      key: "parentPhone",
+      label: "Parent phone number",
+      type: "tel",
+      required: true,
+    },
     { key: "studentName", label: "Student name", type: "text", required: true },
-    { key: "studentPhone", label: "Student phone (optional)", type: "tel", required: false },
+    {
+      key: "studentPhone",
+      label: "Student phone (optional)",
+      type: "tel",
+      required: false,
+    },
   ] as const;
 
   return (
@@ -157,6 +188,141 @@ function ParentPage() {
   );
 }
 
+
+function StudentQuestionsPage() {
+  const studentId =
+    new URLSearchParams(window.location.search).get("studentId") || "";
+
+  const [question, setQuestion] = useState<StudentQuestionView | null>(null);
+  const [selected, setSelected] = useState("");
+  const [completed, setCompleted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [loadingQuestions, setLoadingQuestions] = useState(true);
+
+  const loadQuestion = useCallback(async () => {
+    if (!studentId) {
+      setError("Student ID is missing from the link.");
+      setLoadingQuestions(false);
+      return;
+    }
+
+    setError("");
+
+    try {
+      const result = await api(
+        "/student/questions?studentId=" + encodeURIComponent(studentId),
+      );
+
+      setQuestion(result.question || null);
+      setCompleted(Boolean(result.completed));
+      setSelected("");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not load questions.",
+      );
+    } finally {
+      setLoadingQuestions(false);
+    }
+  }, [studentId]);
+
+  useEffect(() => {
+    void loadQuestion();
+  }, [loadQuestion]);
+
+  async function submitAnswer() {
+    if (!question || !selected || busy) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const result = await api("/student/answer", {
+        method: "POST",
+        body: JSON.stringify({
+          studentId,
+          questionId: question.id,
+          answer: selected,
+        }),
+      });
+
+      setQuestion(result.question || null);
+      setCompleted(Boolean(result.completed));
+      setSelected("");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not submit your answer.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="parent-page">
+      <section className="parent-card">
+        <div className="brand-mark">A</div>
+        <p className="eyebrow">ALCOVIA · STUDENT SUCCESS</p>
+        <h1>Your learning journey.</h1>
+        <p className="muted">
+          Answer a few quick questions so we can better understand your goals.
+        </p>
+
+        {loadingQuestions ? (
+          <p className="muted">Loading your questions...</p>
+        ) : error ? (
+          <div className="alert error">{error}</div>
+        ) : completed ? (
+          <div className="notice">
+            <h3>You're all set!</h3>
+            Your onboarding questions are complete. Thanks for sharing your
+            learning goals.
+          </div>
+        ) : question ? (
+          <>
+            <p className="eyebrow">YOUR NEXT QUESTION</p>
+            <h2>{question.text}</h2>
+
+            <div className="form-stack">
+              {question.options.map((option: string) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={
+                    selected === option ? "primary-button" : "secondary-button"
+                  }
+                  disabled={busy}
+                  onClick={() => setSelected(option)}
+                >
+                  {selected === option ? "✓ " : ""}
+                  {option}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                disabled={!selected || busy}
+                onClick={() => void submitAnswer()}
+              >
+                {busy ? "Saving..." : "Continue →"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="notice">
+            No next question is available. Please contact your onboarding team
+            if you think something is missing.
+          </div>
+        )}
+
+        <p className="fine-print">
+          Your answers help us personalize your onboarding experience.
+        </p>
+      </section>
+    </main>
+  );
+}
+
 const emptyTrial: TrialForm = {
   name: "",
   parentPhone: "",
@@ -167,6 +333,7 @@ const emptyTrial: TrialForm = {
 
 export default function App() {
   const isParentPage = window.location.pathname.startsWith("/parent");
+  const isStudentPage = window.location.pathname.startsWith("/student");
 
   const [students, setStudents] = useState<Student[]>([]);
   const [notifications, setNotifications] = useState<Notice[]>([]);
@@ -176,6 +343,13 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState("Overview");
   const [trial, setTrial] = useState<TrialForm>(emptyTrial);
+
+  const [questions, setQuestions] = useState<AdaptiveQuestion[]>([]);
+  const [questionError, setQuestionError] = useState("");
+  const [questionNotice, setQuestionNotice] = useState("");
+  const [questionsLoading, setQuestionsLoading] = useState(false);
+  const [questionsSaving, setQuestionsSaving] = useState(false);
+  const [branchDrafts, setBranchDrafts] = useState<Record<string, string>>({});
 
   const refresh = useCallback(async () => {
     setError("");
@@ -188,50 +362,134 @@ export default function App() {
       ]);
 
       setStudents(
-        asArray<Student>(results[0], ["students", "pipeline", "data"])
+        asArray<Student>(results[0], ["students", "pipeline", "data"]),
       );
       setNotifications(
-        asArray<Notice>(results[1], ["notifications", "items", "data"])
+        asArray<Notice>(results[1], ["notifications", "items", "data"]),
       );
       setConfig(results[2].config || results[2]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load dashboard.");
+      setError(
+        err instanceof Error ? err.message : "Could not load dashboard.",
+      );
     } finally {
       setLoading(false);
     }
   }, []);
 
   const saveSettings = async () => {
-  setError("");
+    setError("");
+
+    try {
+      await api("/admin/config", {
+        method: "PATCH",
+        body: JSON.stringify({
+          intervalHours: Number(config.intervalHours),
+          quietStart: Number(config.quietStart),
+          quietEnd: Number(config.quietEnd),
+          maxReminders: Number(config.maxReminders),
+        }),
+      });
+
+      await refresh();
+      alert("Settings saved successfully!");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save settings.");
+    }
+  };
+
+
+const loadQuestions = useCallback(async () => {
+  setQuestionsLoading(true);
+  setQuestionError("");
+  setQuestionNotice("");
 
   try {
-    await api("/admin/config", {
-      method: "PATCH",
-      body: JSON.stringify({
-        intervalHours: Number(config.intervalHours),
-        quietStart: Number(config.quietStart),
-        quietEnd: Number(config.quietEnd),
-        maxReminders: Number(config.maxReminders),
-      }),
+    const data = await api("/admin/questions");
+    const list = Array.isArray(data) ? data : [];
+
+    setQuestions(list);
+    setBranchDrafts(
+      Object.fromEntries(
+        list.map((q: AdaptiveQuestion) => [
+          q.id,
+          JSON.stringify(q.nextByAnswer, null, 2),
+        ])
+      )
+    );
+  } catch (err) {
+    setQuestionError(
+      err instanceof Error ? err.message : "Could not load questions."
+    );
+  } finally {
+    setQuestionsLoading(false);
+  }
+}, []);
+
+const saveQuestions = useCallback(async () => {
+  setQuestionsSaving(true);
+  setQuestionError("");
+  setQuestionNotice("");
+
+  try {
+    const updated = questions.map((q) => {
+      let nextByAnswer: Record<string, string>;
+
+      try {
+        nextByAnswer = JSON.parse(branchDrafts[q.id] || "{}");
+      } catch {
+        throw new Error(`Invalid branching JSON in "${q.id}".`);
+      }
+
+      if (
+        !nextByAnswer ||
+        typeof nextByAnswer !== "object" ||
+        Array.isArray(nextByAnswer)
+      ) {
+        throw new Error(`Branching rules for "${q.id}" must be a JSON object.`);
+      }
+
+      return {
+        ...q,
+        options: q.options.map((o) => o.trim()).filter(Boolean),
+        nextByAnswer,
+      };
     });
 
-    await refresh();
-    alert("Settings saved successfully!");
+    await api("/admin/questions", {
+      method: "PUT",
+      body: JSON.stringify({ questions: updated }),
+    });
+
+    setQuestionNotice("Questions saved successfully.");
+    await loadQuestions();
   } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not save settings.");
+    setQuestionError(
+      err instanceof Error ? err.message : "Could not save questions."
+    );
+  } finally {
+    setQuestionsSaving(false);
   }
-};
+}, [questions, branchDrafts, loadQuestions]);
+
 
   useEffect(() => {
-    if (!isParentPage) void refresh();
-  }, [isParentPage, refresh]);
+    if (!isParentPage && !isStudentPage) void refresh();
+  }, [isParentPage, isStudentPage, refresh]);
+
+    useEffect(() => {
+    if (tab === "Questions") {
+      void loadQuestions();
+    }
+  }, [tab, loadQuestions]);
 
   if (isParentPage) return <ParentPage />;
+  if (isStudentPage) return <StudentQuestionsPage />;
 
   async function performAction(
     successMessage: string,
     path: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
   ) {
     setError("");
     setNotice("");
@@ -258,15 +516,15 @@ export default function App() {
 
   const attentionStudents = students.filter((student) =>
     /stuck|attention|failed|escalat/i.test(
-      String(student.status || student.stage || "")
-    )
+      String(student.status || student.stage || ""),
+    ),
   );
 
   const activeStudents = students.filter(
     (student) =>
       !/complete|active|logged.?in/i.test(
-        String(student.status || student.stage || "")
-      )
+        String(student.status || student.stage || ""),
+      ),
   );
 
   const stats = [
@@ -281,6 +539,7 @@ export default function App() {
     "Student pipeline",
     "Notifications",
     "Create trial",
+    "Questions",
     "Settings",
   ];
 
@@ -312,7 +571,9 @@ export default function App() {
                     ? "✉"
                     : item === "Create trial"
                       ? "+"
-                      : "⚙"}
+                      : item === "Questions"
+                        ? "?"
+                        : "⚙"}
             </span>
             {item}
           </button>
@@ -394,7 +655,9 @@ export default function App() {
                       <h3>Needs attention</h3>
                       <p>Records with a status that suggests a blocker</p>
                     </div>
-                    <span className="count-pill">{attentionStudents.length}</span>
+                    <span className="count-pill">
+                      {attentionStudents.length}
+                    </span>
                   </div>
                   <StudentTable
                     students={attentionStudents}
@@ -429,7 +692,7 @@ export default function App() {
                       void performAction(
                         "Reminder simulation completed.",
                         "/dev/tick",
-                        { method: "POST" }
+                        { method: "POST" },
                       )
                     }
                   >
@@ -487,7 +750,12 @@ export default function App() {
                       ["name", "Student name", "text", true],
                       ["parentPhone", "Parent phone", "tel", true],
                       ["parentEmail", "Parent email", "email", true],
-                      ["studentPhone", "Student phone (optional)", "tel", false],
+                      [
+                        "studentPhone",
+                        "Student phone (optional)",
+                        "tel",
+                        false,
+                      ],
                       ["croName", "CRO name", "text", true],
                     ] as const
                   ).map(([key, label, type, required]) => (
@@ -512,89 +780,203 @@ export default function App() {
               </section>
             )}
 
-            
-{tab === "Settings" && (
-  <section className="content-card narrow-card">
-    <h3>Reminder configuration</h3>
-    <p>Update reminder timing and escalation limits.</p>
 
-    <div className="form-group">
-      <label>Reminder interval (hours)</label>
-      <input
-        type="number"
-        min="1"
-        value={Number(config.intervalHours ?? 4)}
-        onChange={(e) =>
-          setConfig((prev: any) => ({
-            ...prev,
-            intervalHours: Number(e.target.value),
-          }))
-        }
-      />
-    </div>
-
-    <div className="form-group">
-      <label>Quiet hours start (IST, 24-hour format)</label>
-      <input
-        type="number"
-        min="0"
-        max="23"
-        value={Number(config.quietStart ?? 8)}
-        onChange={(e) =>
-          setConfig((prev: any) => ({
-            ...prev,
-            quietStart: Number(e.target.value),
-          }))
-        }
-      />
-    </div>
-
-    <div className="form-group">
-      <label>Quiet hours end (IST, 24-hour format)</label>
-      <input
-        type="number"
-        min="1"
-        max="24"
-        value={Number(config.quietEnd ?? 20)}
-        onChange={(e) =>
-          setConfig((prev: any) => ({
-            ...prev,
-            quietEnd: Number(e.target.value),
-          }))
-        }
-      />
-    </div>
-
-    <div className="form-group">
-      <label>Maximum reminders</label>
-      <input
-        type="number"
-        min="1"
-        value={Number(config.maxReminders ?? 3)}
-        onChange={(e) =>
-          setConfig((prev: any) => ({
-            ...prev,
-            maxReminders: Number(e.target.value),
-          }))
-        }
-      />
-    </div>
-
-    <div className="action-row">
-      <button className="primary-button" onClick={() => void saveSettings()}>
-        Save settings
-      </button>
-
+{tab === "Questions" && (
+  <section className="content-card">
+    <div className="section-heading">
+      <div>
+        <h3>Adaptive question editor</h3>
+        <p>
+          Edit question text, options, branching rules and activation.
+        </p>
+      </div>
       <button
         className="secondary-button"
-        onClick={() => void refresh()}
+        onClick={() => void loadQuestions()}
+        disabled={questionsLoading || questionsSaving}
       >
-        Reload settings
+        {questionsLoading ? "Loading..." : "Reload questions"}
+      </button>
+    </div>
+
+    {questionError && <p role="alert">{questionError}</p>}
+    {questionNotice && <p role="status">{questionNotice}</p>}
+
+    {questions.map((q, index) => (
+      <article className="content-card" key={q.id}>
+        <h4>
+          Question {index + 1}: {q.id}
+        </h4>
+
+        <div className="form-group">
+          <label>Question text</label>
+          <input
+            value={q.text}
+            onChange={(e) =>
+              setQuestions((prev) =>
+                prev.map((item) =>
+                  item.id === q.id
+                    ? { ...item, text: e.target.value }
+                    : item
+                )
+              )
+            }
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Answer options (separate with commas)</label>
+          <input
+            value={q.options.join(", ")}
+            onChange={(e) =>
+              setQuestions((prev) =>
+                prev.map((item) =>
+                  item.id === q.id
+                    ? {
+                        ...item,
+                        options: e.target.value.split(","),
+                      }
+                    : item
+                )
+              )
+            }
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Branching rules (JSON)</label>
+          <textarea
+            rows={4}
+            value={branchDrafts[q.id] ?? "{}"}
+            onChange={(e) =>
+              setBranchDrafts((prev) => ({
+                ...prev,
+                [q.id]: e.target.value,
+              }))
+            }
+          />
+          <small>
+            Map each answer to the next question ID. Use an empty object
+            {" "}{"{}"} for no further question.
+          </small>
+        </div>
+
+        <label>
+          <input
+            type="checkbox"
+            checked={q.active}
+            onChange={(e) =>
+              setQuestions((prev) =>
+                prev.map((item) =>
+                  item.id === q.id
+                    ? { ...item, active: e.target.checked }
+                    : item
+                )
+              )
+            }
+          />
+          {" "}Active
+        </label>
+      </article>
+    ))}
+
+    <div className="action-row">
+      <button
+        className="primary-button"
+        onClick={() => void saveQuestions()}
+        disabled={questionsSaving || questionsLoading}
+      >
+        {questionsSaving ? "Saving..." : "Save questions"}
       </button>
     </div>
   </section>
 )}
 
+
+            {tab === "Settings" && (
+              <section className="content-card narrow-card">
+                <h3>Reminder configuration</h3>
+                <p>Update reminder timing and escalation limits.</p>
+
+                <div className="form-group">
+                  <label>Reminder interval (hours)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={Number(config.intervalHours ?? 4)}
+                    onChange={(e) =>
+                      setConfig((prev: any) => ({
+                        ...prev,
+                        intervalHours: Number(e.target.value),
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Quiet hours start (IST, 24-hour format)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="23"
+                    value={Number(config.quietStart ?? 8)}
+                    onChange={(e) =>
+                      setConfig((prev: any) => ({
+                        ...prev,
+                        quietStart: Number(e.target.value),
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Quiet hours end (IST, 24-hour format)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="24"
+                    value={Number(config.quietEnd ?? 20)}
+                    onChange={(e) =>
+                      setConfig((prev: any) => ({
+                        ...prev,
+                        quietEnd: Number(e.target.value),
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Maximum reminders</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={Number(config.maxReminders ?? 3)}
+                    onChange={(e) =>
+                      setConfig((prev: any) => ({
+                        ...prev,
+                        maxReminders: Number(e.target.value),
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="action-row">
+                  <button
+                    className="primary-button"
+                    onClick={() => void saveSettings()}
+                  >
+                    Save settings
+                  </button>
+
+                  <button
+                    className="secondary-button"
+                    onClick={() => void refresh()}
+                  >
+                    Reload settings
+                  </button>
+                </div>
+              </section>
+            )}
           </>
         )}
 
@@ -612,7 +994,7 @@ function StudentTable({
   onAction: (
     message: string,
     path: string,
-    options?: RequestInit
+    options?: RequestInit,
   ) => Promise<void>;
 }) {
   if (students.length === 0) {
@@ -671,7 +1053,7 @@ function StudentTable({
                         "/admin/students/" +
                           encodeURIComponent(student.id) +
                           "/resend",
-                        { method: "POST" }
+                        { method: "POST" },
                       )
                     }
                   >
@@ -688,7 +1070,7 @@ function StudentTable({
                         {
                           method: "POST",
                           body: JSON.stringify({ paused: !student.paused }),
-                        }
+                        },
                       )
                     }
                   >
