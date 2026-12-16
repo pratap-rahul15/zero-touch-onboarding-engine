@@ -95,6 +95,24 @@
         "learning_goal": "Competitive exams",
         "exam_type": "JEE"
       }
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d",
+      "name": "Ashutosh Roy",
+      "parentPhone": "2359865498",
+      "parentEmail": "erty@gmail.com",
+      "studentPhone": "526954649496",
+      "croName": "RPS",
+      "stage": "APP_ACTIVATION",
+      "tokenHash": "6a94e152f1d19f51ca835d682726d0742571d2cc6a3bf23c4f90362c84aed476",
+      "tokenExpiresAt": "2026-12-18T09:06:45.170Z",
+      "formCompletedAt": "2026-12-16T09:03:29.270Z",
+      "firstLoginAt": null,
+      "reminderCount": 0,
+      "nextReminderAt": "2026-12-16T16:00:26.968Z",
+      "paused": false,
+      "createdAt": "2026-12-16T09:00:26.968Z",
+      "answers": {}
     }
   ],
   "events": [
@@ -102,7 +120,8 @@
     "payment:pay_debug_20261215231213",
     "payment:quiet_test_001",
     "trial:undefined",
-    "trial:6b97c478-6d4b-4591-8e87-c80cb41c05a5"
+    "trial:6b97c478-6d4b-4591-8e87-c80cb41c05a5",
+    "trial:40d605a8-1dc7-47f9-b321-5891033a75cb"
   ],
   "notifications": [
     {
@@ -344,10 +363,80 @@
       "status": "SENT",
       "attempts": 1,
       "createdAt": "2026-12-16T06:16:15.440Z"
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d:welcome:whatsapp",
+      "studentId": "00e05d42de0889c162dbfe0d",
+      "channel": "WHATSAPP",
+      "recipient": "12345698784",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent?token=070a4676e0db53a95518943c93d90cde6f0a7c773d9ad6ae309d4624d6883035",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T09:00:26.968Z"
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d:welcome:sms",
+      "studentId": "00e05d42de0889c162dbfe0d",
+      "channel": "SMS",
+      "recipient": "12345698784",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent?token=070a4676e0db53a95518943c93d90cde6f0a7c773d9ad6ae309d4624d6883035",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T09:00:26.969Z"
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d:welcome:email",
+      "studentId": "00e05d42de0889c162dbfe0d",
+      "channel": "EMAIL",
+      "recipient": "konovo123@gmail.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent?token=070a4676e0db53a95518943c93d90cde6f0a7c773d9ad6ae309d4624d6883035",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T09:00:26.969Z"
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d:cro:new",
+      "studentId": "00e05d42de0889c162dbfe0d",
+      "channel": "INTERNAL",
+      "recipient": "RPS",
+      "message": "New student Ashutosh Roy entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T09:00:26.969Z"
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d:app:parent",
+      "studentId": "00e05d42de0889c162dbfe0d",
+      "channel": "SMS",
+      "recipient": "2359865498",
+      "message": "Please install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T09:03:29.270Z"
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d:app:student",
+      "studentId": "00e05d42de0889c162dbfe0d",
+      "channel": "SMS",
+      "recipient": "526954649496",
+      "message": "Install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T09:03:29.270Z"
+    },
+    {
+      "id": "00e05d42de0889c162dbfe0d:resend:1bf2236c79cad344",
+      "studentId": "00e05d42de0889c162dbfe0d",
+      "channel": "SMS",
+      "recipient": "2359865498",
+      "message": "Complete onboarding: http://localhost:5173/parent?token=81f92d2528beafa516a10a27cc746c35d4fdeaf191c156b110af3ce4f2ded926",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-16T09:06:45.170Z"
     }
   ],
   "config": {
-    "intervalHours": 7,
+    "intervalHours": 4,
     "quietStart": 8,
     "quietEnd": 20,
     "maxReminders": 3
