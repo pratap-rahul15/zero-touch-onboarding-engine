@@ -113,6 +113,48 @@
       "paused": false,
       "createdAt": "2026-12-16T09:00:26.968Z",
       "answers": {}
+    },
+    {
+      "id": "f08d24e83adba6b332439359",
+      "name": "DahramVeer Singh",
+      "parentPhone": "2646969299",
+      "parentEmail": "rty432@yahoo.com",
+      "studentPhone": "1164959659",
+      "croName": "Prateek Singh",
+      "stage": "STUDENT_ONBOARDING",
+      "tokenHash": "5f207fb64f434ef6cf4fb93ed516f458fa53435bc2d1615e93f2a707fc29d4aa",
+      "tokenExpiresAt": "2026-12-19T07:50:34.544Z",
+      "formCompletedAt": "2026-12-17T06:55:49.087Z",
+      "firstLoginAt": "2026-12-17T07:10:04.430Z",
+      "reminderCount": 0,
+      "nextReminderAt": "2026-12-17T10:53:03.072Z",
+      "paused": false,
+      "createdAt": "2026-12-17T06:53:03.073Z",
+      "answers": {
+        "learning_goal": "Skill development",
+        "skill_area": "Problem solving"
+      }
+    },
+    {
+      "id": "a8061a04e2faefc3a39a8800",
+      "name": "Shruti Singh",
+      "parentPhone": "162956956596",
+      "parentEmail": "rtyk123@yahoo.com",
+      "studentPhone": "185469469",
+      "croName": "RPS",
+      "stage": "STUDENT_ONBOARDING",
+      "tokenHash": "00507271cecf331a5ba95c784eea158db37ec889baae8cfb7f44d5282bb63f4a",
+      "tokenExpiresAt": "2026-12-19T09:08:47.824Z",
+      "formCompletedAt": "2026-12-17T09:12:04.556Z",
+      "firstLoginAt": "2026-12-17T09:17:57.810Z",
+      "reminderCount": 0,
+      "nextReminderAt": "2026-12-17T13:08:47.828Z",
+      "paused": false,
+      "createdAt": "2026-12-17T09:08:47.828Z",
+      "answers": {
+        "learning_goal": "Competitive exams",
+        "exam_type": "NEET"
+      }
     }
   ],
   "events": [
@@ -121,7 +163,9 @@
     "payment:quiet_test_001",
     "trial:undefined",
     "trial:6b97c478-6d4b-4591-8e87-c80cb41c05a5",
-    "trial:40d605a8-1dc7-47f9-b321-5891033a75cb"
+    "trial:40d605a8-1dc7-47f9-b321-5891033a75cb",
+    "trial:c3007ebb-d94e-45a1-b2d0-59d6e8d448ce",
+    "trial:a1d32078-da1c-4db5-9ac2-5008f358a382"
   ],
   "notifications": [
     {
@@ -433,6 +477,136 @@
       "status": "SENT",
       "attempts": 1,
       "createdAt": "2026-12-16T09:06:45.170Z"
+    },
+    {
+      "id": "f08d24e83adba6b332439359:welcome:whatsapp",
+      "studentId": "f08d24e83adba6b332439359",
+      "channel": "WHATSAPP",
+      "recipient": "789635423",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent?token=78584cb75cad58af73a65fad10b477d963b277db619cf2322574e08f267b4792",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T06:53:03.073Z"
+    },
+    {
+      "id": "f08d24e83adba6b332439359:welcome:sms",
+      "studentId": "f08d24e83adba6b332439359",
+      "channel": "SMS",
+      "recipient": "789635423",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent?token=78584cb75cad58af73a65fad10b477d963b277db619cf2322574e08f267b4792",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T06:53:03.074Z"
+    },
+    {
+      "id": "f08d24e83adba6b332439359:welcome:email",
+      "studentId": "f08d24e83adba6b332439359",
+      "channel": "EMAIL",
+      "recipient": "rty14@yahoo.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent?token=78584cb75cad58af73a65fad10b477d963b277db619cf2322574e08f267b4792",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T06:53:03.074Z"
+    },
+    {
+      "id": "f08d24e83adba6b332439359:cro:new",
+      "studentId": "f08d24e83adba6b332439359",
+      "channel": "INTERNAL",
+      "recipient": "Prateek Singh",
+      "message": "New student DharamVeer Singh entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T06:53:03.074Z"
+    },
+    {
+      "id": "f08d24e83adba6b332439359:app:parent",
+      "studentId": "f08d24e83adba6b332439359",
+      "channel": "SMS",
+      "recipient": "2646969299",
+      "message": "Please install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T06:55:49.087Z"
+    },
+    {
+      "id": "f08d24e83adba6b332439359:app:student",
+      "studentId": "f08d24e83adba6b332439359",
+      "channel": "SMS",
+      "recipient": "1164959659",
+      "message": "Install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T06:55:49.088Z"
+    },
+    {
+      "id": "f08d24e83adba6b332439359:resend:e3c3bd9701d7e2c8",
+      "studentId": "f08d24e83adba6b332439359",
+      "channel": "SMS",
+      "recipient": "2646969299",
+      "message": "Complete onboarding: http://localhost:5173/parent?token=0749a96ccdd3846ae9cbaaa240894f6062ba326c29fef156198b731ad2d886e6",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T07:50:34.545Z"
+    },
+    {
+      "id": "a8061a04e2faefc3a39a8800:welcome:whatsapp",
+      "studentId": "a8061a04e2faefc3a39a8800",
+      "channel": "WHATSAPP",
+      "recipient": "798659596",
+      "message": "Complete your student's onboarding: http://localhost:5173/parent?token=cdda7e8ccc73d2bf61683507dc71edc7ba8cef4748fdb2c18bb300380f6d9b58",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T09:08:47.828Z"
+    },
+    {
+      "id": "a8061a04e2faefc3a39a8800:welcome:sms",
+      "studentId": "a8061a04e2faefc3a39a8800",
+      "channel": "SMS",
+      "recipient": "798659596",
+      "message": "Alcovia onboarding link: http://localhost:5173/parent?token=cdda7e8ccc73d2bf61683507dc71edc7ba8cef4748fdb2c18bb300380f6d9b58",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T09:08:47.829Z"
+    },
+    {
+      "id": "a8061a04e2faefc3a39a8800:welcome:email",
+      "studentId": "a8061a04e2faefc3a39a8800",
+      "channel": "EMAIL",
+      "recipient": "yuio123@gmail.com",
+      "message": "Please complete your student's onboarding: http://localhost:5173/parent?token=cdda7e8ccc73d2bf61683507dc71edc7ba8cef4748fdb2c18bb300380f6d9b58",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T09:08:47.829Z"
+    },
+    {
+      "id": "a8061a04e2faefc3a39a8800:cro:new",
+      "studentId": "a8061a04e2faefc3a39a8800",
+      "channel": "INTERNAL",
+      "recipient": "RPS",
+      "message": "New student Shruti Singh entered onboarding.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T09:08:47.829Z"
+    },
+    {
+      "id": "a8061a04e2faefc3a39a8800:app:parent",
+      "studentId": "a8061a04e2faefc3a39a8800",
+      "channel": "SMS",
+      "recipient": "162956956596",
+      "message": "Please install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T09:12:04.556Z"
+    },
+    {
+      "id": "a8061a04e2faefc3a39a8800:app:student",
+      "studentId": "a8061a04e2faefc3a39a8800",
+      "channel": "SMS",
+      "recipient": "185469469",
+      "message": "Install the Alcovia app and log in.",
+      "status": "SENT",
+      "attempts": 1,
+      "createdAt": "2026-12-17T09:12:04.557Z"
     }
   ],
   "config": {

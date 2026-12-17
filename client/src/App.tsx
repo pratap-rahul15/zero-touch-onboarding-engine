@@ -189,6 +189,8 @@ function ParentPage() {
 }
 
 
+
+
 function StudentQuestionsPage() {
   const studentId =
     new URLSearchParams(window.location.search).get("studentId") || "";
@@ -198,7 +200,8 @@ function StudentQuestionsPage() {
   const [completed, setCompleted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [loadingQuestions, setLoadingQuestions] = useState(true);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
+  const [started, setStarted] = useState(false);
 
   const loadQuestion = useCallback(async () => {
     if (!studentId) {
@@ -208,6 +211,7 @@ function StudentQuestionsPage() {
     }
 
     setError("");
+    setLoadingQuestions(true);
 
     try {
       const result = await api(
@@ -226,9 +230,30 @@ function StudentQuestionsPage() {
     }
   }, [studentId]);
 
-  useEffect(() => {
-    void loadQuestion();
-  }, [loadQuestion]);
+  async function startOnboarding() {
+    if (!studentId || busy) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      await api("/student/first-login", {
+        method: "POST",
+        body: JSON.stringify({ studentId }),
+      });
+
+      setStarted(true);
+      await loadQuestion();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not start student onboarding.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submitAnswer() {
     if (!question || !selected || busy) return;
@@ -262,16 +287,54 @@ function StudentQuestionsPage() {
     <main className="parent-page">
       <section className="parent-card">
         <div className="brand-mark">A</div>
+
         <p className="eyebrow">ALCOVIA · STUDENT SUCCESS</p>
         <h1>Your learning journey.</h1>
+
         <p className="muted">
           Answer a few quick questions so we can better understand your goals.
         </p>
 
-        {loadingQuestions ? (
+        {!studentId ? (
+          <div className="alert error">
+            Student ID is missing. Please open the student onboarding link
+            provided by your onboarding team.
+          </div>
+        ) : !started ? (
+          <>
+            <div className="notice">
+              <h3>Ready to get started?</h3>
+              Begin your student onboarding to personalize your learning
+              experience.
+            </div>
+
+            {error && <div className="alert error">{error}</div>}
+
+            <div className="form-stack">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void startOnboarding()}
+              >
+                {busy ? "Starting..." : "Start Student Onboarding →"}
+              </button>
+            </div>
+          </>
+        ) : loadingQuestions ? (
           <p className="muted">Loading your questions...</p>
         ) : error ? (
-          <div className="alert error">{error}</div>
+          <>
+            <div className="alert error">{error}</div>
+            <div className="form-stack">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void loadQuestion()}
+              >
+                Try Again
+              </button>
+            </div>
+          </>
         ) : completed ? (
           <div className="notice">
             <h3>You're all set!</h3>
@@ -322,6 +385,7 @@ function StudentQuestionsPage() {
     </main>
   );
 }
+
 
 const emptyTrial: TrialForm = {
   name: "",
@@ -565,11 +629,11 @@ const saveQuestions = useCallback(async () => {
             <span>
               {item === "Overview"
                 ? "◫"
-                : item === "Student pipeline"
+                : item === "Student Pipeline"
                   ? "◎"
                   : item === "Notifications"
                     ? "✉"
-                    : item === "Create trial"
+                    : item === "Create Trial"
                       ? "+"
                       : item === "Questions"
                         ? "?"
@@ -638,7 +702,7 @@ const saveQuestions = useCallback(async () => {
                     </div>
                     <button
                       className="text-button"
-                      onClick={() => setTab("Student pipeline")}
+                      onClick={() => setTab("Student Pipeline")}
                     >
                       View pipeline →
                     </button>
